@@ -42,3 +42,6 @@ yarn-error.log*
 
 # End-to-end test output
 .e2e/
+
+# Editor settings
+.vscode/
