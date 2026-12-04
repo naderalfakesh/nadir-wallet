@@ -11,6 +11,12 @@ import com.google.mlkit.vision.face.FaceDetection
 import com.google.mlkit.vision.face.FaceDetectorOptions
 import com.margelo.nitro.camera.HybridFrameSpec
 import com.margelo.nitro.camera.public.NativeFrame
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
+
+// A stall guard, not a frame budget: a frame normally takes a few milliseconds
+// and only the first one, which loads the model, comes anywhere near this.
+private const val PROCESS_TIMEOUT_MS = 2_000L
 
 // Nitro's C++ OnLoad creates this class by its JNI name, so R8 must keep it.
 @DoNotStrip
@@ -26,6 +32,9 @@ class HybridFaceLiveness : HybridFaceLivenessSpec() {
       .build()
   )
 
+  // Guarded by this object's monitor, which detect() and dispose() share.
+  private var disposed = false
+
   @DoNotStrip
   @Keep
   @OptIn(ExperimentalGetImage::class)
@@ -37,12 +46,21 @@ class HybridFaceLiveness : HybridFaceLivenessSpec() {
       ?: throw Error("Frame has no underlying Image!")
     val rotation = nativeFrame.image.imageInfo.rotationDegrees
     val timestampMs = nativeFrame.image.imageInfo.timestamp / 1_000_000.0
+    // The screen can unmount while the camera thread still delivers frames.
+    if (disposed) return noFace(timestampMs)
 
     val input = InputImage.fromMediaImage(mediaImage, rotation)
     // Synchronous wait is intentional: we are on the camera worklet thread and
     // the contract is one observation per frame; ML Kit fast mode keeps this
     // well under a frame interval on recent devices.
-    val faces = Tasks.await(detector.process(input))
+    val faces = try {
+      Tasks.await(detector.process(input), PROCESS_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+    } catch (e: TimeoutException) {
+      return noFace(timestampMs)
+    } catch (e: InterruptedException) {
+      Thread.currentThread().interrupt()
+      return noFace(timestampMs)
+    }
     val face = mostProminent(faces) ?: return noFace(timestampMs)
 
     // ML Kit reports coordinates in the upright (rotation-applied) space, so
@@ -85,7 +103,12 @@ class HybridFaceLiveness : HybridFaceLivenessSpec() {
   private fun mostProminent(faces: List<Face>): Face? =
     faces.maxByOrNull { it.boundingBox.width() * it.boundingBox.height() }
 
+  // Synchronized with detect() so an in-flight frame finishes, or times out,
+  // before the detector is closed.
+  @Synchronized
   override fun dispose() {
+    if (disposed) return
+    disposed = true
     detector.close()
     super.dispose()
   }
