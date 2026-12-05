@@ -37,9 +37,9 @@ device; the backend is a stateless support service for public data.**
 - **`@nadir-wallet/wallet-core`**: pure domain logic shared by the backend.
   Address-risk assessment, transaction simulation, portfolio math.
 - **`@nadir-wallet/config`**: shared tsconfig / eslint / prettier.
-- **`@nadir-wallet/face-liveness`** / **`@nadir-wallet/code-scanner`**: custom
-  native VisionCamera V5 frame-processor plugins (Nitro Modules, Swift/Kotlin)
-  wrapping ML Kit Face Detection and Barcode Scanning. Unlike the TS packages
+- **`@nadir-wallet/face-liveness`** / **`@nadir-wallet/code-scanner`**:
+  VisionCamera V5 frame-processor plugins (Nitro Modules) integrating ML Kit
+  Face Detection and Barcode Scanning. Unlike the TS packages
   these ship native code (podspec + Gradle/CMake + committed `nitrogen/`
   output); they autolink into the app and run on the camera worklet thread.
 

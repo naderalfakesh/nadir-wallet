@@ -22,8 +22,8 @@ bundled demo data.
 ## Native builds
 
 The face-liveness check and the QR scanner run Google ML Kit through two
-hand-written VisionCamera frame-processor plugins, so they need a development
-build rather than Expo Go:
+VisionCamera 5 frame-processor plugins (Nitro Modules), so they need a
+development build rather than Expo Go:
 
 ```sh
 pnpm --filter @nadir-wallet/mobile ios       # simulator

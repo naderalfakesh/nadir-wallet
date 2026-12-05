@@ -1,10 +1,10 @@
 # @nadir-wallet/face-liveness
 
-A custom **react-native-vision-camera V5 frame-processor plugin**, built as a
-[Nitro Module](https://nitro.margelo.com), wrapping **Google ML Kit Face
-Detection** in hand-written Swift and Kotlin. It powers Nadir Wallet's active
-face-liveness check and exists to demonstrate native-module authorship under
-the React Native New Architecture - it is not an installed wrapper.
+A **react-native-vision-camera V5 frame-processor plugin**, built as a
+[Nitro Module](https://nitro.margelo.com), integrating **Google ML Kit Face
+Detection**. It powers Nadir Wallet's active face-liveness check and shows how
+a Nitro frame-processor plugin integrates ML Kit under the React Native New
+Architecture.
 
 ## What it does
 
@@ -51,11 +51,11 @@ android/…/HybridFaceLiveness.kt     ImageProxy → InputImage(rotationDegrees)
 
 Platform notes:
 
-- **iOS** frames arrive rotated and mirrored; the Swift side maps VisionCamera's
+- **iOS** frames arrive rotated and mirrored; the iOS side maps VisionCamera's
   `CameraOrientation` + `isMirrored` to a `UIImage.Orientation` and transforms
   ML Kit's buffer-space rect into the normalized display space.
 - **Android** ML Kit already works in upright space given `rotationDegrees`;
-  the Kotlin side swaps dimensions for 90°/270° and mirrors X to match the
+  the Android side swaps dimensions for 90°/270° and mirrors X to match the
   selfie preview.
 - The yaw **sign convention differs per platform** (mirrored vs unmirrored
   buffers); the consuming app owns that mapping (`features/liveness/config.ts`).

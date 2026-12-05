@@ -1,14 +1,13 @@
 # @nadir-wallet/code-scanner
 
-A custom **react-native-vision-camera V5 frame-processor plugin**, built as a
-[Nitro Module](https://nitro.margelo.com), wrapping **Google ML Kit Barcode
-Scanning** in hand-written Swift and Kotlin. It powers Nadir Wallet's QR
-address scanner.
+A **react-native-vision-camera V5 frame-processor plugin**, built as a
+[Nitro Module](https://nitro.margelo.com), integrating **Google ML Kit Barcode
+Scanning**. It powers Nadir Wallet's QR address scanner.
 
 It is the **second** native plugin in this repo (alongside
 [`@nadir-wallet/face-liveness`](../face-liveness)) and deliberately reuses the
-same scaffold - the point is to show the New-Architecture native-integration
-pattern generalizes cleanly to a new ML Kit capability.
+same scaffold - the point is to show the New-Architecture integration pattern
+generalizes cleanly to a new ML Kit capability.
 
 ## What it does
 

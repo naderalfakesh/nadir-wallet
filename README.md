@@ -27,8 +27,9 @@ history are sample data.
 - **Security comes first.** The recovery phrase never leaves the phone, the app
   locks behind a passcode and Face ID or fingerprint, and risky recipients are
   blocked before a send.
-- **Real native engineering.** The QR scanner and the face check are
-  hand-written camera modules in Swift and Kotlin, not off-the-shelf plugins.
+- **Native camera integration.** The QR scanner and the face check are
+  VisionCamera 5 Nitro Module plugins integrated over Google ML Kit, running on
+  the camera frame thread.
 - **Tested like production software.** 401 automated tests run on every change,
   plus an end-to-end suite that drives the Android app.
 - **One codebase, two platforms.** The same React Native code ships to iOS and
@@ -73,7 +74,7 @@ For engineers: the short version of what is under the hood.
 | -------- | ---------------------------------------------------------------------------------------- |
 | App      | React Native 0.88, React 19, Expo SDK 58, TypeScript (strict)                            |
 | Routing  | Expo Router with typed routes                                                            |
-| Native   | Two VisionCamera 5 frame-processor plugins (Nitro Modules, Swift and Kotlin) over ML Kit |
+| Native   | Two VisionCamera 5 frame-processor plugins (Nitro Modules) integrated over Google ML Kit |
 | Crypto   | `viem`, `@scure/bip39`, `@noble/hashes`; secrets in `expo-secure-store`                  |
 | Backend  | Hono on Node, libsql with Drizzle ORM, Zod validation                                    |
 | Monorepo | pnpm workspaces and Turborepo, with shared `types`, `crypto-core` and `wallet-core`      |
@@ -96,8 +97,8 @@ Decisions worth a look:
   on-device and kept in the keychain. The API only ever receives public
   addresses, network IDs and unsigned drafts
   ([security model](docs/security-model.md)).
-- **Camera work on the frame thread.** Two hand-written native modules run
-  Google ML Kit inside the camera pipeline: [face liveness](packages/face-liveness)
+- **Camera work on the frame thread.** Two VisionCamera 5 Nitro Module plugins
+  run Google ML Kit inside the camera pipeline: [face liveness](packages/face-liveness)
   and [QR scanning](packages/code-scanner).
 - **A face check you can test.** The liveness challenge (blink, turn, nod,
   smile, in random order) is a pure reducer, so every path has a unit test
